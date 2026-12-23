@@ -11,11 +11,15 @@ class CheckoutScreen extends StatefulWidget {
     required this.title,
     required this.checkoutArguments,
     required this.failPaymentValidation,
+    this.onCheckoutCompleted,
   });
 
   final String title;
   final CheckoutArguments checkoutArguments;
   final bool failPaymentValidation;
+
+  /// Called after a successful payment, because a paid session cannot be used again.
+  final VoidCallback? onCheckoutCompleted;
 
   @override
   State<CheckoutScreen> createState() => _CheckoutScreenState();
@@ -76,7 +80,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: OttuCheckoutWidget(
                 arguments: widget.checkoutArguments,
                 verifyPayment: _verifyPayment,
-                successCallback: (message) => _checkoutMessage.value = ("Success", message),
+                successCallback: (message) {
+                  widget.onCheckoutCompleted?.call();
+                  _checkoutMessage.value = ("Success", message);
+                },
                 cancelCallback: (message) => _checkoutMessage.value = ("Cancel", message),
                 errorCallback: (message) => _checkoutMessage.value = ("Error", message),
               ),

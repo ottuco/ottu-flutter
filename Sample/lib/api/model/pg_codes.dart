@@ -14,7 +14,8 @@ enum PGCode {
 
   apple_pay(code: "apple-pay", name: "Apple Pay"),
   tap_pg(code: "tap_pg", name: "Tag PG"),
-  ottu_sdk(code: "ottu_sdk", name: "Ottu Sdk");
+  ottu_sdk(code: "ottu_sdk", name: "Ottu Sdk"),
+  muscatbank_demo(code: "muscatbank_demo", name: "Muscat Bank Demo");
 
   const PGCode({required this.code, required this.name, this.inverselyRelated});
 

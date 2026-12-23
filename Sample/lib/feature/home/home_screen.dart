@@ -33,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late TextEditingController paymentsListItemCountController;
   late TextEditingController defaultSelectedPaymentController;
   late TextEditingController languageController;
+  late TextEditingController sessionIdController;
 
   @override
   void initState() {
@@ -49,6 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
     paymentsListItemCountController = TextEditingController(text: state.paymentsListItemCount);
     defaultSelectedPaymentController = TextEditingController(text: state.defaultSelectedPayment);
     languageController = TextEditingController(text: state.language);
+    sessionIdController = TextEditingController(text: state.sessionId);
   }
 
   @override
@@ -62,9 +64,15 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(title: const Text('Customer App Form'), actions: <Widget>[]),
       body: BlocListener<HomeScreenCubit, HomeScreenState>(
         listenWhen: (previous, current) =>
+            previous.sessionId != current.sessionId ||
             previous.hasSessionLoaded != current.hasSessionLoaded ||
             previous.sessionErrorMessage != current.sessionErrorMessage,
         listener: (context, state) {
+          // Show a fetched session in the box, and empty the box when the session is cleared.
+          final sessionId = state.sessionId ?? '';
+          if (sessionIdController.text.trim() != sessionId) {
+            sessionIdController.text = sessionId;
+          }
           if (state.sessionErrorMessage?.isNotEmpty == true) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -135,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         decoration: const InputDecoration(
                           border: UnderlineInputBorder(),
-                          labelText: 'Currency code',
+                          labelText: 'Currency Code',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -146,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         decoration: const InputDecoration(
                           border: UnderlineInputBorder(),
-                          labelText: 'Merchant Id',
+                          labelText: 'Merchant ID',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -157,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         decoration: const InputDecoration(
                           border: UnderlineInputBorder(),
-                          labelText: 'Api key',
+                          labelText: 'API Key',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -168,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         decoration: const InputDecoration(
                           border: UnderlineInputBorder(),
-                          labelText: 'Customer Id',
+                          labelText: 'Customer ID',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -179,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         decoration: const InputDecoration(
                           border: UnderlineInputBorder(),
-                          labelText: 'Phone number',
+                          labelText: 'Phone Number',
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -230,6 +238,30 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 24),
                       Divider(height: 2, thickness: 3),
+                      Row(
+                        children: [
+                          Checkbox(
+                            checkColor: Colors.red,
+                            value: state.failPaymentValidation ?? false,
+                            onChanged: (bool? value) {
+                              context.read<HomeScreenCubit>().onFailPaymentValidation(value);
+                            },
+                          ),
+                          Text('Fail payment validation', style: TextStyle(color: Colors.red)),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          Checkbox(
+                            checkColor: Colors.white,
+                            value: state.isSplitPayButton,
+                            onChanged: (bool? value) {
+                              context.read<HomeScreenCubit>().onSplitPayButton(value);
+                            },
+                          ),
+                          Text('Split Pay Button'),
+                        ],
+                      ),
                       Row(
                         children: [
                           Checkbox(
@@ -322,30 +354,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             },
                           ),
                           const Text('Use custom text'),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Checkbox(
-                            checkColor: Colors.red,
-                            value: state.failPaymentValidation ?? false,
-                            onChanged: (bool? value) {
-                              context.read<HomeScreenCubit>().onFailPaymentValidation(value);
-                            },
-                          ),
-                          Text('Fail payment validation', style: TextStyle(color: Colors.red)),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Checkbox(
-                            checkColor: Colors.white,
-                            value: state.isSplitPayButton,
-                            onChanged: (bool? value) {
-                              context.read<HomeScreenCubit>().onSplitPayButton(value);
-                            },
-                          ),
-                          Text('Split Pay Button'),
                         ],
                       ),
                       const SizedBox(height: 24),
@@ -458,6 +466,20 @@ class _HomeScreenState extends State<HomeScreen> {
                             ],
                             const Text("Get Session Id"),
                           ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: sessionIdController,
+                        onChanged: (text) {
+                          context.read<HomeScreenCubit>().onSessionIdChanged(text);
+                        },
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        textInputAction: TextInputAction.done,
+                        decoration: const InputDecoration(
+                          border: UnderlineInputBorder(),
+                          labelText: 'Session ID (paste one, or use Get Session Id)',
                         ),
                       ),
                       const SizedBox(height: 16),

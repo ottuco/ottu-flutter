@@ -21,12 +21,14 @@ final class CheckoutModule implements Module {
           final Map<String, dynamic> extra = state.extra as Map<String, dynamic>;
           final args = extra["args"] as CheckoutArguments;
           final failPaymentValidation = extra["failPaymentValidation"] as bool;
+          final onCheckoutCompleted = extra["onCheckoutCompleted"] as VoidCallback?;
           return PopScope(
             onPopInvokedWithResult: (didPop, _) => _canPop(context, didPop),
             child: CheckoutScreen(
               title: "Checkout",
               checkoutArguments: args,
               failPaymentValidation: failPaymentValidation,
+              onCheckoutCompleted: onCheckoutCompleted,
             ),
           );
         },

@@ -237,6 +237,21 @@ class HomeScreenCubit extends Cubit<HomeScreenState> {
     emit(state.copyWith(isSplitPayButton: isChecked == true));
   }
 
+  /// A session can also be created elsewhere and pasted in. It has no preload payload,
+  /// so the SDK fetches the session details itself.
+  void onSessionIdChanged(String text) {
+    final sessionId = text.trim();
+    if (sessionId == (state.sessionId ?? '')) return;
+    emit(
+      state.copyWith(
+        sessionId: sessionId.isEmpty ? null : sessionId,
+        hasSessionLoaded: false,
+        apiTransactionDetails: null,
+        sessionErrorMessage: null,
+      ),
+    );
+  }
+
   void clearSession() {
     if (isClosed) return;
     emit(
@@ -267,8 +282,8 @@ class HomeScreenCubit extends Cubit<HomeScreenState> {
     );
 
     final args = CheckoutArguments(
-      merchantId: state.merchantId,
-      apiKey: state.apiKey,
+      merchantId: state.merchantId.trim(),
+      apiKey: state.apiKey.trim(),
       sessionId: state.sessionId ?? "",
       amount: amount,
       showPaymentDetails: state.showPaymentDetails,
