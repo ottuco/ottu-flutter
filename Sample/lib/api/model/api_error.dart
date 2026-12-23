@@ -21,6 +21,7 @@ sealed class ApiError implements Exception {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
         return const ApiNetworkError(
           'The request timed out. Check your connection and try again.',
         );
@@ -34,8 +35,8 @@ sealed class ApiError implements Exception {
         return const ApiNetworkError(
           'The merchant host returned an invalid certificate.',
         );
-      case DioExceptionType.badResponse:
-      case DioExceptionType.unknown:
+      // Covers badResponse, unknown, and types that later dio versions add.
+      default:
         return ApiNetworkError(
           error.message ?? 'Unable to create a checkout session.',
         );
