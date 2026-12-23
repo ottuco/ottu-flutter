@@ -86,10 +86,10 @@ val merchantId = providers.gradleProperty("dart-defines").orNull
 
 val outputAppName = "FlutterAndroid"
 
-// Keep ':' in the requested timestamp, but prevent names from creating paths.
-fun outputNamePart(value: String) = value.replace(Regex("[/\\\\\\r\\n]"), "_")
+// Windows does not allow these characters in file names, and slashes would create paths.
+fun outputNamePart(value: String) = value.replace(Regex("[/\\\\:*?\"<>|\\r\\n]"), "_")
 
-val outputTimestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd_MM_yyyy_HH:mm"))
+val outputTimestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd_MM_yyyy_HH-mm"))
 
 androidComponents {
     onVariants(selector().all()) { variant ->
